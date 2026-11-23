@@ -14,7 +14,7 @@ export const PLAYLIST_TOKEN_PARAM = "pt";
 /** Short numeric id in a share link, written as case:123456 so a browser can find it. */
 export const CASE_CODE_ALPHABET = "0123456789";
 export const CASE_CODE_LENGTH = 6;
-const CASE_CODE_PATTERN = `(?:^|&)case(?::|%3A)([${CASE_CODE_ALPHABET}]{${CASE_CODE_LENGTH}})(?=&|$)`;
+const CASE_CODE_PATTERN = `(?:^|&)case(?::|%3A)([${CASE_CODE_ALPHABET}]{${CASE_CODE_LENGTH}})=?(?=&|$)`;
 
 export function getCaseCodeFromSearch(search = typeof window !== "undefined" ? window.location.search : "") {
   const match = extractSearchString(search).match(new RegExp(CASE_CODE_PATTERN, "i"));

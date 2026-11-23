@@ -51,6 +51,7 @@ function ShareTab() {
 
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
+  const sessionId = viewboxData.sessionId;
   const demoMode = isDemoMode(queryParams.toString());
   const canCreateSession = !!userData && (!userData.is_anonymous || demoMode);
   const liveSameStudy = shareSessionState === ShareSessionState.EXISTING_SAME_SESSION;
@@ -70,7 +71,7 @@ function ShareTab() {
   }
 
   useEffect(() => {
-    if (!canCreateSession) return;
+    if (!canCreateSession || !supabaseClient) return;
 
     const checkWhetherUserIsSharing = async () => {
       try {
@@ -84,7 +85,7 @@ function ShareTab() {
 
         if (!data?.[0]) {
           clearLiveSession();
-        } else if (sameViewerSession(data[0].url_params, queryParams.toString())) {
+        } else if (sameViewerSession(data[0].url_params, location.search)) {
           showLiveSession(data[0]);
         } else {
           setShareSessionState(ShareSessionState.EXISTING_OTHER_SESSION);
@@ -100,7 +101,7 @@ function ShareTab() {
     };
 
     checkWhetherUserIsSharing();
-  }, [userData, location.search]);
+  }, [userData, location.search, sessionId, supabaseClient]);
 
   async function stopSharedSession() {
     try {

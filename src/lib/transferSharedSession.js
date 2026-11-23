@@ -45,7 +45,12 @@ export async function transferSessionToUrlParams({
   if (dispatch) {
     dispatch({
       type: "connect_to_sharing_session",
-      payload: { sessionId: row.session_id, joinCode: row.join_code },
+      payload: {
+        sessionId: row.session_id,
+        joinCode: row.join_code,
+        owner: userId,
+        mode: row.mode,
+      },
     });
   }
 
@@ -86,7 +91,12 @@ export async function transferSessionToCurrentUrl({
   if (dispatch) {
     dispatch({
       type: "connect_to_sharing_session",
-      payload: { sessionId: data[0].session_id, joinCode: data[0].join_code },
+      payload: {
+        sessionId: data[0].session_id,
+        joinCode: data[0].join_code,
+        owner: userId,
+        mode: data[0].mode,
+      },
     });
   }
 
