@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { UserContext, UserDispatchContext } from "../context/UserContext";
 import { Visibility } from "../lib/constants.js";
 import { transferSessionToCurrentUrl } from "../lib/transferSharedSession.js";
-import { isDemoMode } from "../lib/demoCase.js";
+import { isDemoMode, isDemoPresenter } from "../lib/demoCase.js";
 import {
   createShareSession,
   sameViewerSession,
@@ -53,6 +53,8 @@ function ShareTab() {
   const queryParams = new URLSearchParams(location.search);
   const sessionId = viewboxData.sessionId;
   const demoMode = isDemoMode(queryParams.toString());
+  const demoHost = isDemoPresenter(location.search);
+  const demoJoinCode = viewboxData.sessionMeta?.joinCode || "";
   const canCreateSession = !!userData && (!userData.is_anonymous || demoMode);
   const liveSameStudy = shareSessionState === ShareSessionState.EXISTING_SAME_SESSION;
 
@@ -72,6 +74,18 @@ function ShareTab() {
 
   useEffect(() => {
     if (!canCreateSession || !supabaseClient) return;
+
+    // The demo host is already in the shared demo session, which belongs to
+    // the room rather than this account. Show that QR instead of Transfer.
+    if (demoHost && sessionId && demoJoinCode) {
+      showLiveSession({
+        visibility: Visibility.PUBLIC,
+        mode: viewboxData.sessionMeta?.mode,
+        join_code: demoJoinCode,
+        session_id: sessionId,
+      });
+      return;
+    }
 
     const checkWhetherUserIsSharing = async () => {
       try {
@@ -101,7 +115,7 @@ function ShareTab() {
     };
 
     checkWhetherUserIsSharing();
-  }, [userData, location.search, sessionId, supabaseClient]);
+  }, [userData, location.search, sessionId, demoHost, demoJoinCode, supabaseClient]);
 
   async function stopSharedSession() {
     try {

@@ -883,7 +883,12 @@ export const DataProvider = ({ children }) => {
 
             const incoming = createFrameCoalescer();
 
-            if (data.sessionMeta.mode == "TEAM" || userData.id == data.sessionMeta.owner) {
+            // Demo hosts join a shared session they do not own. They still need
+            // the phone's viewport, the same way a normal host does.
+            const hearsRoom = data.sessionMeta.mode == "TEAM"
+                || userData.id == data.sessionMeta.owner
+                || isDemoPresenter();
+            if (hearsRoom) {
 
                 interaction_channel.on(
                     'broadcast',
