@@ -112,11 +112,6 @@ export default function MedGemmaButton() {
     return null;
   }
 
-  // Hide on main branch
-  if (import.meta.env.BUILD_ENV === 'main') {
-    return null;
-  }
-
   // Collapsed: sits in parent right rail (relative). Open: panel is fixed so it can cover Atlas;
   // wrapper keeps the collapsed width in the flex row so Atlas does not shift.
   const isExpanded = phase === 'open';

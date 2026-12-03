@@ -9,8 +9,10 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import {
   getShowMedGemmaButton,
+  getShowSamButton,
   getAutoTransferSession,
   setShowMedGemmaLocal,
+  setShowSamLocal,
 } from "../lib/userPreferences"
 
 import {
@@ -25,6 +27,7 @@ function SettingTab() {
   const navigate = useNavigate();
 
   const [showMedGemma, setShowMedGemma] = useState(false);
+  const [showSam, setShowSam] = useState(false);
   const [autoTransfer, setAutoTransfer] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -33,12 +36,14 @@ function SettingTab() {
   useEffect(() => {
     if (!userData) return;
     setShowMedGemma(getShowMedGemmaButton(userData));
+    setShowSam(getShowSamButton(userData));
     setAutoTransfer(getAutoTransferSession(userData));
   }, [
     userData,
     userData?.id,
     userData?.is_anonymous,
     userData?.user_metadata?.show_medgemma_button,
+    userData?.user_metadata?.show_sam_button,
     userData?.user_metadata?.auto_transfer_session,
   ]);
 
@@ -73,6 +78,35 @@ function SettingTab() {
         payload: { session: { user: mergeUserMetadata({ show_medgemma_button: prev }) } },
       });
       setShowMedGemma(!checked);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function persistSam(checked) {
+    setShowSam(checked);
+    if (isAnonymous) {
+      setShowSamLocal(checked);
+      return;
+    }
+    const prev = userData.user_metadata?.show_sam_button;
+    userDispatch({
+      type: 'auth_update',
+      payload: { session: { user: mergeUserMetadata({ show_sam_button: checked }) } },
+    });
+    setSaving(true);
+    try {
+      const { error } = await supabaseClient.auth.updateUser({
+        data: { show_sam_button: checked },
+      });
+      if (error) throw error;
+    } catch (e) {
+      console.error(e);
+      userDispatch({
+        type: 'auth_update',
+        payload: { session: { user: mergeUserMetadata({ show_sam_button: prev }) } },
+      });
+      setShowSam(!checked);
     } finally {
       setSaving(false);
     }
@@ -146,21 +180,6 @@ function SettingTab() {
         </div>
 
         <div className="mt-4 space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 dark:border-slate-800 p-3">
-            <div className="space-y-0.5">
-              <Label htmlFor="pref-medgemma" className="text-sm font-medium">MedGemma AI button</Label>
-              <p className="text-xs text-muted-foreground">
-                Show the assistant button on the viewer.
-              </p>
-            </div>
-            <Switch
-              id="pref-medgemma"
-              checked={showMedGemma}
-              disabled={saving}
-              onCheckedChange={persistMedGemma}
-            />
-          </div>
-
           <div className={`flex items-center justify-between gap-4 rounded-lg border border-slate-200 dark:border-slate-800 p-3 ${isAnonymous ? 'opacity-60' : ''}`}>
             <div className="space-y-0.5">
               <Label htmlFor="pref-autotransfer" className="text-sm font-medium">Auto-transfer share session</Label>
@@ -174,6 +193,35 @@ function SettingTab() {
               disabled={saving || isAnonymous}
               onCheckedChange={persistAutoTransfer}
             />
+          </div>
+
+          <div className="space-y-1 px-1">
+            <div className="flex items-center justify-between gap-3 py-1">
+              <Label htmlFor="pref-medgemma" className="text-xs font-normal text-muted-foreground">
+                MedGemma AI button
+                <span className="ml-1.5 text-[10px] uppercase tracking-wide">Experimental</span>
+              </Label>
+              <Switch
+                id="pref-medgemma"
+                size="sm"
+                checked={showMedGemma}
+                disabled={saving}
+                onCheckedChange={persistMedGemma}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1">
+              <Label htmlFor="pref-sam" className="text-xs font-normal text-muted-foreground">
+                SAM button
+                <span className="ml-1.5 text-[10px] uppercase tracking-wide">Experimental</span>
+              </Label>
+              <Switch
+                id="pref-sam"
+                size="sm"
+                checked={showSam}
+                disabled={saving}
+                onCheckedChange={persistSam}
+              />
+            </div>
           </div>
 
           <Separator />

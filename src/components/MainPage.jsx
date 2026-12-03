@@ -4,6 +4,7 @@ import CaseNextArrow from './CaseNextArrow'
 import Tools from './Tools'
 import SessionUsers from './SessionUsers'
 import MedGemmaButton from './MedGemma/MedGemmaButton'
+import SAM3SegmentButton from './SAM3SegmentButton'
 import CompareNormal from './MedGemma/CompareNormal'
 import AtlasOverlayMenu from './MedGemma/AtlasOverlayMenu'
 import OnboardingOverlay from './OnboardingOverlay'
@@ -21,7 +22,7 @@ import { useLocation } from "react-router-dom";
 import { useContext, useEffect, useState } from 'react';
 import { UserContext } from '../context/UserContext';
 import { DataContext, DataDispatchContext } from '../context/DataContext.jsx';
-import { getShowMedGemmaButton, PREF_EVENT } from '../lib/userPreferences';
+import { getShowMedGemmaButton, getShowSamButton, PREF_EVENT } from '../lib/userPreferences';
 import { useAutoTransferSession } from '../hooks/useAutoTransferSession';
 
 function MainPage() {
@@ -77,6 +78,7 @@ function MainPage() {
 
   void prefTick;
   const showMedGemma = getShowMedGemmaButton(userData);
+  const showSam = getShowSamButton(userData);
 
   return (
     isPreview ? (<Layout />) :
@@ -93,7 +95,8 @@ function MainPage() {
         >
           <div className="pointer-events-auto flex flex-row items-center gap-2">
             <AtlasOverlayMenu />
-            {import.meta.env.BUILD_ENV !== 'main' && showMedGemma ? <MedGemmaButton /> : null}
+            {showSam ? <SAM3SegmentButton /> : null}
+            {showMedGemma ? <MedGemmaButton /> : null}
             <StudyDescriptionButton />
             <OwnerResultsOverlay />
             {demoMode ? <DemoOnboardingOverlay /> : null}
